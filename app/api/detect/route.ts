@@ -3,17 +3,18 @@ import { NextRequest, NextResponse } from "next/server";
 
 const hf = new HfInference(process.env.HUGGINGFACE_API_KEY);
 
-export const runtime = "edge"; // exécution ultra-rapide sur Vercel
+export const runtime = "edge";
 
 export async function POST(req: NextRequest) {
-  const { image } = await req.json(); // image en base64 ou URL
+  const { image } = await req.json();
   try {
     const result = await hf.objectDetection({
-      model: "microsoft/conditional-detr-resnet-50", // modèle public HF
+      model: "microsoft/conditional-detr-resnet-50",
       data: image,
     });
     return NextResponse.json(result);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
